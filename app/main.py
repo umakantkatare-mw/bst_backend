@@ -1,11 +1,12 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.core.db import check_connection, close_db
+from app.core.errors_handlers import register_error_handlers
 
 
 # Application startup and shutdown
@@ -33,6 +34,10 @@ app = FastAPI(
 )
 
 
+# Exception handlers
+register_error_handlers(app)
+
+
 # CORS Middleware
 # APP_URL (or APPURL) holds the allowed origin(s), comma-separated.
 # The .env file is loaded when app.core.db is imported.
@@ -44,7 +49,7 @@ allowed_origins = [
 
 if not allowed_origins:
     raise RuntimeError("APP_URL is not set. Add it to the .env file.")
-    z
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -84,16 +89,6 @@ async def application_info():
         "framework": "FastAPI"
     }
 
-
-# Global HTTP exception handler
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request, exc):
-
-    return {
-        "status": "error",
-        "message": exc.detail,
-        "status_code": exc.status_code
-    }
 
 # class User(BaseModel):
 #     name: str 
