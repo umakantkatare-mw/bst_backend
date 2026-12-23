@@ -3,9 +3,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 
-from app.core.db import check_connection, close_db
+from app.api.v1.router import api_router
+from app.core.db import check_connection, close_db, create_tables
 from app.core.errors_handlers import register_error_handlers
 
 
@@ -14,9 +14,11 @@ from app.core.errors_handlers import register_error_handlers
 async def lifespan(app: FastAPI):
 
     # Startup logic
-    print("Application is starting...")
     await check_connection()
     print("Database connected")
+    await create_tables()
+    print("Tables are ready")
+    print("Application is starting...")
 
     yield
 
@@ -30,7 +32,7 @@ app = FastAPI(
     title="Welcome to BST",
     description="This is a BST Management API built with FastAPI",
     version="1.0.0",
-    # lifespan=lifespan
+    lifespan=lifespan
 )
 
 
@@ -57,6 +59,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
+# Routers
+app.include_router(api_router)
 
 
 # Root endpoint
@@ -89,14 +95,3 @@ async def application_info():
         "framework": "FastAPI"
     }
 
-
-# class User(BaseModel):
-#     name: str 
-#     email: str
-#     number: str
-#     password: str
-#     email_verified: bool
-#     user_status: str
-
-
-    

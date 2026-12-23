@@ -36,6 +36,12 @@ async def check_connection() -> None:
         await connection.execute(text("SELECT 1"))
 
 
+async def create_tables() -> None:
+    """Create tables that do not exist yet. Existing tables are left unchanged."""
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+
+
 async def close_db() -> None:
     """Close all pooled connections."""
     await engine.dispose()
